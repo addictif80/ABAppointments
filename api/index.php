@@ -71,6 +71,22 @@ try {
                 ab_json(['error' => 'Email invalide'], 400);
             }
 
+            // Optionally block customers who have never had an appointment before
+            // (admins can still create one for them manually from the back-office)
+            if (ab_setting('block_new_customers_enabled', '0') === '1') {
+                $existingAppointment = $db->fetchOne(
+                    "SELECT a.id FROM ab_appointments a
+                     JOIN ab_customers c ON c.id = a.customer_id
+                     WHERE c.email = ? LIMIT 1",
+                    [trim($input['email'])]
+                );
+                if (!$existingAppointment) {
+                    $blockMessage = ab_setting('block_new_customers_message')
+                        ?: 'Les nouvelles prises de rendez-vous en ligne ne sont pas disponibles pour le moment. Merci de nous contacter directement.';
+                    ab_json(['error' => $blockMessage, 'blocked_new_customer' => true], 403);
+                }
+            }
+
             if (ab_setting('require_phone', '1') === '1' && empty($input['phone'])) {
                 ab_json(['error' => 'Le téléphone est requis'], 400);
             }
