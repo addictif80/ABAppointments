@@ -33,9 +33,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['action'])) {
         'booking' => [
             'text' => [
                 'slot_interval', 'booking_advance_min', 'booking_advance_max',
-                'cancellation_limit',
+                'cancellation_limit', 'block_new_customers_message',
             ],
-            'checkbox' => ['require_phone', 'allow_customer_cancel', 'auto_confirm'],
+            'checkbox' => ['require_phone', 'allow_customer_cancel', 'auto_confirm', 'block_new_customers_enabled'],
         ],
         'deposit' => [
             'text' => ['deposit_instructions'],
@@ -188,6 +188,23 @@ $tab = $_GET['tab'] ?? 'general';
                     <div class="form-check form-switch mb-2"><input type="checkbox" name="require_phone" class="form-check-input" <?= ab_setting('require_phone', '1') === '1' ? 'checked' : '' ?>><label class="form-check-label">Téléphone obligatoire</label></div>
                     <div class="form-check form-switch mb-2"><input type="checkbox" name="allow_customer_cancel" class="form-check-input" <?= ab_setting('allow_customer_cancel', '1') === '1' ? 'checked' : '' ?>><label class="form-check-label">Permettre au client d'annuler</label></div>
                     <div class="form-check form-switch"><input type="checkbox" name="auto_confirm" class="form-check-input" <?= ab_setting('auto_confirm', '0') === '1' ? 'checked' : '' ?>><label class="form-check-label">Confirmation automatique (sans acompte)</label></div>
+                </div>
+                <div class="col-12"><hr></div>
+                <div class="col-12">
+                    <div class="form-check form-switch mb-2">
+                        <input type="checkbox" name="block_new_customers_enabled" class="form-check-input" id="blockNewCustomersEnabled" <?= ab_setting('block_new_customers_enabled', '0') === '1' ? 'checked' : '' ?>>
+                        <label class="form-check-label" for="blockNewCustomersEnabled"><strong><i class="bi bi-person-x"></i> Bloquer les nouveaux clients</strong></label>
+                    </div>
+                    <small class="text-muted">
+                        Si activé, un client qui n'a encore jamais pris de rendez-vous ne pourra pas réserver en ligne : le message
+                        ci-dessous s'affichera à la place lors de la tentative de réservation. Un client qui a déjà eu au moins un
+                        rendez-vous (même annulé) n'est pas concerné. Un prestataire/admin peut toujours créer un rendez-vous pour un
+                        nouveau client depuis l'administration.
+                    </small>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Message affiché au nouveau client</label>
+                    <textarea name="block_new_customers_message" class="form-control" rows="3" placeholder="Les nouvelles prises de rendez-vous en ligne sont actuellement fermées. Merci de nous contacter directement pour votre première visite."><?= ab_escape(ab_setting('block_new_customers_message')) ?></textarea>
                 </div>
             </div>
 
