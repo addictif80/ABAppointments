@@ -43,6 +43,7 @@ require_once __DIR__ . '/Reviews.php';
 require_once __DIR__ . '/Tickets.php';
 require_once __DIR__ . '/PdfWriter.php';
 require_once __DIR__ . '/UrssafReport.php';
+require_once __DIR__ . '/GitUpdater.php';
 
 /**
  * Helper functions

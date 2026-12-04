@@ -371,6 +371,19 @@ try {
             ab_json(['providers' => $providers]);
             break;
 
+        case 'platform-update-status':
+            if (!Auth::isAdmin()) ab_json(['error' => 'Non autorisé'], 403);
+            ab_json(GitUpdater::status());
+            break;
+
+        case 'platform-update':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                ab_json(['error' => 'Méthode non autorisée'], 405);
+            }
+            if (!Auth::isAdmin()) ab_json(['error' => 'Non autorisé'], 403);
+            ab_json(GitUpdater::pull());
+            break;
+
         case 'test-smtp':
             if (!Auth::check()) ab_json(['error' => 'Non autorisé'], 401);
             $mailer = new Mailer();

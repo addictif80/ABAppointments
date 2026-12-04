@@ -120,11 +120,12 @@ $tab = $_GET['tab'] ?? 'general';
     <li class="nav-item"><a class="nav-link <?= $tab === 'features' ? 'active' : '' ?>" href="?page=settings&tab=features">Fonctionnalités</a></li>
     <li class="nav-item"><a class="nav-link <?= $tab === 'urssaf' ? 'active' : '' ?>" href="?page=settings&tab=urssaf">URSSAF</a></li>
     <li class="nav-item"><a class="nav-link <?= $tab === 'roles' ? 'active' : '' ?>" href="?page=settings&tab=roles">Rôles</a></li>
+    <li class="nav-item"><a class="nav-link <?= $tab === 'update' ? 'active' : '' ?>" href="?page=settings&tab=update">Mise à jour</a></li>
 </ul>
 
 <div class="card">
     <div class="card-body">
-        <?php if ($tab !== 'calendar_feed'): ?>
+        <?php if (!in_array($tab, ['calendar_feed', 'update'], true)): ?>
         <form method="POST">
             <?= Auth::csrfField() ?>
             <input type="hidden" name="_tab" value="<?= ab_escape($tab) ?>">
@@ -548,9 +549,82 @@ $tab = $_GET['tab'] ?? 'general';
         <?php endforeach; ?>
     </div>
 </div>
+            <?php elseif ($tab === 'update'): ?>
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Applique les derniers commits poussés sur le dépôt
+                        (<code>git pull --ff-only</code>) et exécute <code>php migrate.php</code> si de nouveaux fichiers
+                        de migration SQL sont arrivés avec la mise à jour. Refusé automatiquement si des modifications
+                        non commitées existent sur le serveur, pour ne rien écraser. N'inclut pas de rechargement
+                        d'OPcache — à faire manuellement si le serveur en a besoin.
+                    </div>
+                </div>
+                <div class="col-12 d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="checkPlatformUpdate()">
+                        <i class="bi bi-arrow-repeat"></i> Vérifier les mises à jour
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm" id="platform-update-btn" onclick="applyPlatformUpdate()" style="display:none">
+                        <i class="bi bi-cloud-download"></i> Mettre à jour
+                    </button>
+                </div>
+                <div class="col-12"><div id="platform-update-result"></div></div>
+            </div>
+            <script>
+            function escapeHtmlPU(s) {
+                const d = document.createElement('div');
+                d.textContent = s;
+                return d.innerHTML;
+            }
+            async function checkPlatformUpdate() {
+                const box = document.getElementById('platform-update-result');
+                const btn = document.getElementById('platform-update-btn');
+                btn.style.display = 'none';
+                box.innerHTML = '<p class="text-muted">⏳ Vérification en cours…</p>';
+                try {
+                    const res = await fetch('<?= ab_url('api/index.php?route=platform-update-status') ?>', { method: 'POST' });
+                    const data = await res.json();
+                    if (data.fetch_error) {
+                        box.innerHTML = '<p class="text-danger">❌ Impossible de contacter le dépôt distant : ' + escapeHtmlPU(data.fetch_error) + '</p>';
+                        return;
+                    }
+                    let html = '<p class="text-muted small">Branche <code>' + escapeHtmlPU(data.branch || '?') + '</code> — ' + escapeHtmlPU(data.commit || '?') + '</p>';
+                    if (data.dirty) {
+                        html += '<p class="text-danger">⚠️ Des modifications non commitées existent sur le serveur — la mise à jour sera refusée tant qu\'elles ne sont pas résolues.</p>';
+                    } else if (data.behind > 0) {
+                        html += '<p class="text-warning">🔄 ' + data.behind + ' commit(s) en attente.</p>';
+                        btn.style.display = '';
+                    } else {
+                        html += '<p class="text-success">✅ À jour.</p>';
+                    }
+                    box.innerHTML = html;
+                } catch (e) {
+                    box.innerHTML = '<p class="text-danger">Erreur réseau.</p>';
+                }
+            }
+            async function applyPlatformUpdate() {
+                if (!confirm('Mettre à jour le serveur maintenant (git pull) ? Relancez une vérification après coup.')) return;
+                const box = document.getElementById('platform-update-result');
+                const btn = document.getElementById('platform-update-btn');
+                btn.disabled = true;
+                box.innerHTML = '<p class="text-muted">⏳ Mise à jour en cours…</p>';
+                try {
+                    const res = await fetch('<?= ab_url('api/index.php?route=platform-update') ?>', { method: 'POST' });
+                    const data = await res.json();
+                    box.innerHTML = (data.success
+                        ? '<p class="text-success">✅ Mise à jour appliquée.</p>'
+                        : '<p class="text-danger">❌ Échec de la mise à jour.</p>')
+                        + '<pre style="white-space:pre-wrap;background:#1e1e1e;color:#ddd;padding:.75rem;border-radius:6px;font-size:.78rem;max-height:300px;overflow:auto">' + escapeHtmlPU(data.output || '') + '</pre>';
+                } catch (e) {
+                    box.innerHTML = '<p class="text-danger">Erreur réseau.</p>';
+                } finally {
+                    btn.disabled = false;
+                }
+            }
+            </script>
             <?php endif; ?>
 
-            <?php if ($tab !== 'calendar_feed'): ?>
+            <?php if (!in_array($tab, ['calendar_feed', 'update'], true)): ?>
             <hr>
             <button type="submit" class="btn btn-primary"><i class="bi bi-check"></i> Enregistrer</button>
         </form>
