@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['action'])) {
         ],
         'features' => [
             'text' => [],
-            'checkbox' => ['feature_waitlist_enabled', 'feature_reviews_enabled', 'feature_tickets_enabled', 'feature_deposits_enabled', 'feature_google_calendar_enabled'],
+            'checkbox' => ['feature_waitlist_enabled', 'feature_reviews_enabled', 'feature_tickets_enabled', 'feature_deposits_enabled', 'feature_google_calendar_enabled', 'feature_loyalty_enabled'],
         ],
         'urssaf' => [
             'text' => ['urssaf_declaration_day', 'urssaf_recipient_email'],
@@ -496,6 +496,11 @@ $tab = $_GET['tab'] ?? 'general';
             <input type="checkbox" name="feature_google_calendar_enabled" class="form-check-input" id="featGoogle" <?= ab_setting('feature_google_calendar_enabled', '1') === '1' ? 'checked' : '' ?>>
             <label class="form-check-label" for="featGoogle"><strong><i class="bi bi-google"></i> Synchronisation Google Calendar</strong></label>
             <div class="text-muted small">Synchronisation automatique des rendez-vous avec Google Calendar.</div>
+        </div>
+        <div class="form-check form-switch mt-3">
+            <input type="checkbox" name="feature_loyalty_enabled" class="form-check-input" id="featLoyalty" <?= ab_setting('feature_loyalty_enabled', '0') === '1' ? 'checked' : '' ?>>
+            <label class="form-check-label" for="featLoyalty"><strong><i class="bi bi-gift"></i> Fidélité</strong></label>
+            <div class="text-muted small">Détecte automatiquement les clients fidèles et prévient le prestataire (le client n'est jamais notifié). Se configure dans "Fidélité" dans le menu.</div>
         </div>
     </div>
 </div>

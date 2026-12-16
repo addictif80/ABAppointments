@@ -4,6 +4,7 @@ $userName = $_SESSION['user_name'] ?? 'Admin';
 $isAdmin = Auth::isAdmin();
 $primaryColor = ab_setting('primary_color', '#e91e63');
 $openTicketsCount = (new Tickets())->countOpen($isAdmin, Auth::userId());
+$loyaltyUnseenCount = ab_feature_enabled('loyalty') ? (new Loyalty())->countUnseen($isAdmin, Auth::userId()) : 0;
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -90,6 +91,12 @@ $openTicketsCount = (new Tickets())->countOpen($isAdmin, Auth::userId());
             <?php if (ab_feature_enabled('reviews') && ab_page_accessible('reviews')): ?>
             <a href="<?= ab_url('admin/index.php?page=reviews') ?>" class="nav-link <?= $currentPage === 'reviews' ? 'active' : '' ?>">
                 <i class="bi bi-star"></i> Avis clients
+            </a>
+            <?php endif; ?>
+            <?php if (ab_feature_enabled('loyalty') && ab_page_accessible('loyalty')): ?>
+            <a href="<?= ab_url('admin/index.php?page=loyalty') ?>" class="nav-link <?= $currentPage === 'loyalty' ? 'active' : '' ?>">
+                <i class="bi bi-gift"></i> Fidélité
+                <?php if ($loyaltyUnseenCount > 0): ?><span class="badge bg-danger ms-auto"><?= $loyaltyUnseenCount ?></span><?php endif; ?>
             </a>
             <?php endif; ?>
             <?php if (ab_feature_enabled('tickets') && ab_page_accessible('tickets')): ?>
