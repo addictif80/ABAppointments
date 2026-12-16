@@ -17,7 +17,7 @@ if (!in_array($page, $publicPages)) {
 $allowedPages = [
     'login', 'dashboard', 'appointments', 'services', 'categories',
     'booking-options', 'providers', 'customers', 'settings', 'working-hours', 'holidays', 'day-exceptions',
-    'deposits', 'email-templates', 'google-callback', 'profile', 'waitlist', 'reviews', 'tickets', 'urssaf'
+    'deposits', 'email-templates', 'google-callback', 'profile', 'waitlist', 'reviews', 'tickets', 'urssaf', 'loyalty'
 ];
 
 if (!in_array($page, $allowedPages)) {
@@ -30,6 +30,7 @@ $pageFeatureMap = [
     'reviews' => 'reviews',
     'tickets' => 'tickets',
     'deposits' => 'deposits',
+    'loyalty' => 'loyalty',
 ];
 if (isset($pageFeatureMap[$page]) && !ab_feature_enabled($pageFeatureMap[$page])) {
     ab_flash('error', 'Cette fonctionnalité est désactivée. Activez-la dans Paramètres > Fonctionnalités.');

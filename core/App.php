@@ -44,6 +44,7 @@ require_once __DIR__ . '/Tickets.php';
 require_once __DIR__ . '/PdfWriter.php';
 require_once __DIR__ . '/UrssafReport.php';
 require_once __DIR__ . '/GitUpdater.php';
+require_once __DIR__ . '/Loyalty.php';
 
 /**
  * Helper functions
@@ -96,6 +97,7 @@ const AB_TOGGLEABLE_FEATURES = [
     'tickets' => 'feature_tickets_enabled',
     'deposits' => 'feature_deposits_enabled',
     'google_calendar' => 'feature_google_calendar_enabled',
+    'loyalty' => 'feature_loyalty_enabled',
 ];
 
 function ab_feature_enabled(string $feature): bool {
@@ -124,6 +126,7 @@ const AB_ROLE_RESTRICTABLE_MODULES = [
     'working-hours' => ['label' => 'Horaires', 'setting' => 'role_access_working_hours'],
     'holidays' => ['label' => 'Congés', 'setting' => 'role_access_holidays'],
     'day-exceptions' => ['label' => 'Exceptions', 'setting' => 'role_access_day_exceptions'],
+    'loyalty' => ['label' => 'Fidélité', 'setting' => 'role_access_loyalty'],
 ];
 
 // Admins always have full access; a provider's access to a restrictable module

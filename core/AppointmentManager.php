@@ -428,6 +428,12 @@ class AppointmentManager {
 
             $this->db->commit();
 
+            try {
+                (new Loyalty())->checkAndGrant($appointmentId);
+            } catch (Exception $e) {
+                error_log('ABAppointments loyalty check error: ' . $e->getMessage());
+            }
+
             return [
                 'id' => $appointmentId,
                 'hash' => $hash,
